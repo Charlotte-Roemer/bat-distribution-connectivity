@@ -5,19 +5,18 @@ library(terra)
 library(viridis)
 library(beepr)
 
-Sp = "Rhifer"
+Sp = "Barbar"
 Season = "SPRING"
 Region = "france_met"
 
+Folder = "/home/charlotte/Bureau/SDM/France/Connectivity/"
+
 # Load connectivity
-Connectivity = rast(list.files("/home/charlotte/Bureau/SDM/France/Connectivity/", 
-                                      pattern=paste0(".*", Sp, "_", Region, "_", Season, ".*.tif"),
+Connectivity = rast(list.files(Folder, pattern=paste0(".*", Sp, "_", Region, "_", Season, ".*.tif"),
                                       full.names = T))
 
-
 # Load hotspots
-Hotspots = read_sf(paste0("/home/charlotte/Bureau/SDM/France/Connectivity/", 
-                          Sp, "_", Region, "_", Season, ".csv"))
+Hotspots = read_sf(paste0(Folder, Sp, "_", Region, "_", Season, ".csv"))
 
 # Create polygons from table for polygons
 for(k in 1:length(names(table(Hotspots$L2)))){
@@ -77,8 +76,7 @@ corridors_final <- cover(patches_rast, corridors2)
 plot(corridors_final)
 
 # Save TIF
-writeRaster(corridors_final,
-            paste0("/home/charlotte/Bureau/SDM/French_neighbours/Connectivity/VC90_all_acticlass_None_season/Stacked/", Sp, "_", Season, "_Connectivity.tif"),  
+writeRaster(corridors_final, paste0(Folder, Sp, "_", Season, "_Connectivity.tif"),  
                    overwrite = TRUE)
 
 
@@ -104,17 +102,20 @@ writeRaster(corridors_final,
   
   isection <- st_intersection(Europe_sf, bbox)
   
-  png(filename=paste0("/home/charlotte/Documents/Donnees vigie-chiro/Connectivity_maps/", 
+  Saison = ifelse(Season == "SPRING", "Printemps", "Automne")
+  
+  png(filename=paste0(Folder,"/home/charlotte/Documents/Donnees vigie-chiro/Connectivity_maps/", 
                       Sp, "_", Season, ".png"),width=1600,height=1000,res=150)
   ggplot() +
     tidyterra::geom_spatraster(data = corridors_final) +
     theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
-          panel.background = element_blank(), axis.line = element_line(colour = "black"),
+          panel.background = element_blank(), axis.line = element_blank(),
           axis.title.x = element_blank(), axis.title.y = element_blank()) +
     scale_fill_viridis_c(option = "D",
                          trans = scales::pseudo_log_trans(base = 10),
                          na.value=NA,
-                         name = "Index of connectivity") #+
+                         name = "Index of connectivity") +
+    ggtitle(Saison) #+
     #coord_sf() +
     #geom_sf(data=isection, col="white", fill = NA, size = 0.2)
   
