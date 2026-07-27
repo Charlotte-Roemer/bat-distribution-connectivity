@@ -47,7 +47,7 @@ for (k in 1:length(ListTimes)){
   files2 = files2[!is.na(files2)]
   print(paste0(length(files2), " files selected"))
     
-  s <- stack(files) # stack rasters
+  s <- stack(files2) # stack rasters
   i <- (maxValue(s))>0 # select only rasters that succeeded (contain values > 0)
   s_no_0 = s[[which(i)]]
     
