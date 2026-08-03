@@ -103,8 +103,11 @@ print(Sp)
 
 # Define origin and goal data
 dataa_ALLSPRING <- subset(ld, grepl(Sp, ld) & grepl("spring", ld))
+dataa_ALLSPRING[dataa_ALLSPRING < 0] <- 0 # Make sure that negative values = 0
 dataa_ALLSUMMER <- subset(ld, grepl(Sp, ld) & grepl("summer", ld))
+dataa_ALLSUMMER[dataa_ALLSUMMER < 0] <- 0 # Make sure that negative values = 0
 dataa_ALLAUTUMN <- subset(ld, grepl(Sp, ld) & grepl("autumn", ld))
+dataa_ALLAUTUMN[dataa_ALLAUTUMN < 0] <- 0 # Make sure that negative values = 0
 s <- stack(ld)
 if (dim(s)[3] != 3) {
   stop(paste0("error: there are ", dim(s)[3], " layers for ", Sp))
