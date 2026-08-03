@@ -112,6 +112,7 @@ s <- stack(ld)
 if (dim(s)[3] != 3) {
   stop(paste0("error: there are ", dim(s)[3], " layers for ", Sp))
 }
+s[s < 0] <- 0 # Make sure that negative values = 0
 
 print("Transition layer")
 
