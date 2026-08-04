@@ -102,17 +102,25 @@ Sp <- opt$species
 print(Sp)
 
 # Define origin and goal data
-dataa_ALLSPRING <- subset(ld, grepl(Sp, ld) & grepl("spring", ld))
-dataa_ALLSPRING[[1]][dataa_ALLSPRING[[1]] < 0] <- 0 # Make sure that negative values = 0
-dataa_ALLSUMMER <- subset(ld, grepl(Sp, ld) & grepl("summer", ld))
-dataa_ALLSUMMER[[1]][dataa_ALLSUMMER[[1]] < 0] <- 0 # Make sure that negative values = 0
-dataa_ALLAUTUMN <- subset(ld, grepl(Sp, ld) & grepl("autumn", ld))
-dataa_ALLAUTUMN[[1]][dataa_ALLAUTUMN[[1]] < 0] <- 0 # Make sure that negative values = 0
-s <- stack(ld)
-if (dim(s)[3] != 3) {
-  stop(paste0("error: there are ", dim(s)[3], " layers for ", Sp))
+if (Sp %in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+  dataa_ALLSPRING <- subset(ld, grepl(Sp, ld) & grepl("summer", ld))
+  dataa_ALLSPRING[[1]][dataa_ALLSPRING[[1]] < 0] <- 0 # Make sure that negative values = 0
+  s <- stack(ld)
+  s[s < 0] <- 0 # Make sure that negative values = 0
+} else {
+  dataa_ALLSPRING <- subset(ld, grepl(Sp, ld) & grepl("spring", ld))
+  dataa_ALLSPRING[[1]][dataa_ALLSPRING[[1]] < 0] <- 0 # Make sure that negative values = 0
+  dataa_ALLSUMMER <- subset(ld, grepl(Sp, ld) & grepl("summer", ld))
+  dataa_ALLSUMMER[[1]][dataa_ALLSUMMER[[1]] < 0] <- 0 # Make sure that negative values = 0
+  dataa_ALLAUTUMN <- subset(ld, grepl(Sp, ld) & grepl("autumn", ld))
+  dataa_ALLAUTUMN[[1]][dataa_ALLAUTUMN[[1]] < 0] <- 0 # Make sure that negative values = 0
+  s <- stack(ld)
+  if (dim(s)[3] != 3) {
+    stop(paste0("error: there are ", dim(s)[3], " layers for ", Sp))
+  }
+  s[s < 0] <- 0 # Make sure that negative values = 0
 }
-s[s < 0] <- 0 # Make sure that negative values = 0
+
 
 print("Transition layer")
 
@@ -165,23 +173,29 @@ saveRDS(land_cost_sub_YEAR_final, paste0(NewDir, "/", Sp, "_", opt$region, "_Yea
 # Get highest values for patches
 print("Get highest values for patches")
 Raster_SPRING <- Q80_function(dataa_ALLSPRING[[1]])
-Raster_AUTUMN <- Q80_function(dataa_ALLAUTUMN[[1]])
+if (Sp !%in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+  Raster_AUTUMN <- Q80_function(dataa_ALLAUTUMN[[1]])
+}
 
 # Crop data in box (optional)
 print("Crop")
 Raster_SPRING_sub <- crop(Raster_SPRING, Raster_extent)
-Raster_AUTUMN_sub <- crop(Raster_AUTUMN, Raster_extent)
+if (Sp !%in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+  Raster_AUTUMN_sub <- crop(Raster_AUTUMN, Raster_extent)
+}
 
 # Clump pixels and remove small patches
 print("Clump")
 SPRING_patches_perimeter <- Clump_function(Raster_SPRING_sub)
-AUTUMN_patches_perimeter <- Clump_function(Raster_AUTUMN_sub)
-
-ListPatches <- list(SPRING_patches_perimeter, AUTUMN_patches_perimeter)
+if (Sp !%in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+  AUTUMN_patches_perimeter <- Clump_function(Raster_AUTUMN_sub)
+}
 
 # Save patches
 fwrite(SPRING_patches_perimeter, paste0(NewDir, "/", Sp, "_", opt$region, "_SPRING", ".csv"))
-fwrite(AUTUMN_patches_perimeter, paste0(NewDir, "/", Sp, "_", opt$region, "_AUTUMN", ".csv"))
+if (Sp !%in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+  fwrite(AUTUMN_patches_perimeter, paste0(NewDir, "/", Sp, "_", opt$region, "_AUTUMN", ".csv"))
+}
 
 END <- Sys.time()
 TIMEDIFF <- END - START
