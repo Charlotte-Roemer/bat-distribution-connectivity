@@ -173,27 +173,27 @@ saveRDS(land_cost_sub_YEAR_final, paste0(NewDir, "/", Sp, "_", opt$region, "_Yea
 # Get highest values for patches
 print("Get highest values for patches")
 Raster_SPRING <- Q80_function(dataa_ALLSPRING[[1]])
-if (Sp !%in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+if (!(Sp %in% c("Myoesc", "Myocap", "Myodas", "Myobec"))) {
   Raster_AUTUMN <- Q80_function(dataa_ALLAUTUMN[[1]])
 }
 
 # Crop data in box (optional)
 print("Crop")
 Raster_SPRING_sub <- crop(Raster_SPRING, Raster_extent)
-if (Sp !%in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+if (!(Sp %in% c("Myoesc", "Myocap", "Myodas", "Myobec"))) {
   Raster_AUTUMN_sub <- crop(Raster_AUTUMN, Raster_extent)
 }
 
 # Clump pixels and remove small patches
 print("Clump")
 SPRING_patches_perimeter <- Clump_function(Raster_SPRING_sub)
-if (Sp !%in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+if (!(Sp %in% c("Myoesc", "Myocap", "Myodas", "Myobec"))) {
   AUTUMN_patches_perimeter <- Clump_function(Raster_AUTUMN_sub)
 }
 
 # Save patches
 fwrite(SPRING_patches_perimeter, paste0(NewDir, "/", Sp, "_", opt$region, "_SPRING", ".csv"))
-if (Sp !%in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
+if (!(Sp %in% c("Myoesc", "Myocap", "Myodas", "Myobec"))) {
   fwrite(AUTUMN_patches_perimeter, paste0(NewDir, "/", Sp, "_", opt$region, "_AUTUMN", ".csv"))
 }
 
