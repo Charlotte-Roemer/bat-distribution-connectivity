@@ -79,7 +79,13 @@ Table_Dist <- read_delim("/sps/mnhn/croemer/data/observations/donnees_vigie_chir
 Sp <- opt$species
 print(Sp)
 
-DistanceMaxSp <- Table_Dist$Dist_migration_max[which(Table_Dist$Species == Sp)]
+if(Sp == "Myobra2"){
+  Sp_for_dist = "Myobra"
+}else{
+  Sp_for_dist = Sp
+}
+
+DistanceMaxSp <- Table_Dist$Dist_migration_max[which(Table_Dist$Species == Sp_for_dist)]
 
 Season <- str_to_upper(opt$season)
 cat(Sp, Season, "\n")
