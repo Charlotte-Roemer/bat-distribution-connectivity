@@ -429,16 +429,18 @@ filter_by_median_season_grid <- function(data, region) {
     crs = 4326
   )
 
-  data <- sf::st_join(data, grid_sf, join = st_nearest_feature)
+  data <- data %>% 
+    sf::st_join(grid_sf, join = st_nearest_feature) %>% 
+    st_transform(2154)
 
   data <- data |> arrange(desc(nb_contacts))
 
   data <- data |>
     dplyr::group_by(ID, SpSaison) |>
     dplyr::group_modify(~ slice_median(., "nb_contacts"), .groups = "keep") |>
-    dplyr::ungroup()
+    dplyr::ungroup() 
 
-  data <- st_transform(data, 2154)
+  #data <- st_transform(data, 2154)
 }
 
 
