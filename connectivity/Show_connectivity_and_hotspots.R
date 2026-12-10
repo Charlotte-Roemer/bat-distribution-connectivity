@@ -5,8 +5,8 @@ library(terra)
 library(viridis)
 library(beepr)
 
-Sp = "Barbar"
-Season = "SPRING"
+Sp = "Vesmur"
+Season = "AUTUMN"
 Region = "france_met"
 
 Folder = "/home/charlotte/Bureau/SDM/France/Connectivity/"
@@ -43,6 +43,7 @@ for(k in 1:length(names(table(Hotspots$L2)))){
   }
 }
 
+beep(2)
 plot(c_final)
 
 # Add CRS information to paths
@@ -61,7 +62,7 @@ patches_vect <- vect(c_final3)
 #toutes les valeurs restent comprises entre 0 et 1 ;
 #les patches peuvent naturellement être fixés à 1.
 # elle produit un indice de connectivité borné entre 0 et 1, où les patches correspondent naturellement au maximum de connectivité.
-lambda <- quantile(values(Connectivity), 0.9, na.rm = TRUE)
+lambda <- quantile(values(Connectivity), 0.98, na.rm = TRUE)
 corridors2 <- 1 - exp(-Connectivity / lambda)
 
 # Rasterise  patches with value = 1 (max of connectivity)
@@ -104,9 +105,9 @@ writeRaster(corridors_final, paste0(Folder, Sp, "_", Season, "_Connectivity.tif"
   
   Saison = ifelse(Season == "SPRING", "Printemps", "Automne")
   
-  png(filename=paste0(Folder,"/home/charlotte/Documents/Donnees vigie-chiro/Connectivity_maps/", 
-                      Sp, "_", Season, ".png"),width=1600,height=1000,res=150)
-  ggplot() +
+  png(filename=paste0("/home/charlotte/Documents/Donnees vigie-chiro/Connectivity_maps/", 
+                      Sp, "_", Season, "_", Region, ".png"),width=1600,height=1000,res=150)
+  plot1=ggplot() +
     tidyterra::geom_spatraster(data = corridors_final) +
     theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
           panel.background = element_blank(), axis.line = element_blank(),
@@ -115,12 +116,31 @@ writeRaster(corridors_final, paste0(Folder, Sp, "_", Season, "_Connectivity.tif"
                          trans = scales::pseudo_log_trans(base = 10),
                          na.value=NA,
                          name = "Index of connectivity") +
-    ggtitle(Saison) #+
-    #coord_sf() +
+    ggtitle(Saison) +
+    coord_sf() #+
     #geom_sf(data=isection, col="white", fill = NA, size = 0.2)
   
+  print(plot1)
   dev.off()
 }
 
-
+# 
+# 
+# france <- map_data("world", region = "france")
+# france_sf = st_as_sf(
+#   france, coords = c("long", "lat"), crs=4326, remove=FALSE)  %>%
+#   group_by(group) %>%
+#   summarise(geometry = st_combine(geometry)) %>%
+#   st_cast("POLYGON") %>%
+#   st_transform("+proj=merc +lon_0=0 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +datum=WGS84 +units=m +no_defs") %>%
+#   st_transform(2154)
+# 
+# 
+# france <- st_transform(france_sf, crs(corridors_final))
+# 
+# r_france <- rast(corridors_final)
+# values(r_france) <- NA
+# r_france <- rasterize(vect(france), r_france, field = 0)
+# 
+# corridors_final_complet = cover(corridors_final, r_france)
 

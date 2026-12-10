@@ -106,7 +106,7 @@ if (Sp %in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
   dataa_ALLSPRING <- subset(ld, grepl(Sp, ld) & grepl("summer", ld))
   dataa_ALLSPRING[[1]][dataa_ALLSPRING[[1]] < 0] <- 0 # Make sure that negative values = 0
   s <- stack(ld)
-  s[s < 0] <- 0 # Make sure that negative values = 0
+  s[s < 0] <- 0.1 # Make sure that negative values = 0
 } else {
   dataa_ALLSPRING <- subset(ld, grepl(Sp, ld) & grepl("spring", ld))
   dataa_ALLSPRING[[1]][dataa_ALLSPRING[[1]] < 0] <- 0 # Make sure that negative values = 0
@@ -118,7 +118,7 @@ if (Sp %in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
   if (dim(s)[3] != 3) {
     stop(paste0("error: there are ", dim(s)[3], " layers for ", Sp))
   }
-  s[s < 0] <- 0 # Make sure that negative values = 0
+  s[s < 0] <- 0.1 # Make sure that negative values = 0.1
 }
 
 

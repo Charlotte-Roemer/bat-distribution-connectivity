@@ -438,7 +438,7 @@ filter_by_median_season_grid <- function(data, region) {
     dplyr::group_modify(~ slice_median(., "nb_contacts"), .groups = "keep") |>
     dplyr::ungroup()
 
-  # data <- st_transform(data, 2154)
+  data <- st_transform(data, 2154)
 }
 
 

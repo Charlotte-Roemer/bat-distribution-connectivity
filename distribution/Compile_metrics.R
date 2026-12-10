@@ -2,9 +2,9 @@
 library(tidyverse)
 
 # Il faut adapter ici pour recevoir les arguments de la commande slurm
-ModelDir = "/home/charlotte/Bureau/SDM/France/Evaluations"
-DateModel="2026-07-17" #date of prediction (exactly same writing as the folder name)
-Region = "france_met"
+ModelDir = "/home/charlotte/Documents/Donnees vigie-chiro/SDM/IDF/evaluations"
+DateModel="2026-07-15" #date of prediction (exactly same writing as the folder name)
+Region = "IDF"
 Tri = 90
 
 # Load evaluation tables

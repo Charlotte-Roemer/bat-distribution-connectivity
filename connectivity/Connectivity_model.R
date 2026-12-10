@@ -66,14 +66,11 @@ opt <- optparse::parse_args(opt_parser)
 BaseDir <- paste0("VC", opt$threshold, "_", opt$data_sel, "_", opt$acti, "_", opt$variableselection, "_season")
 Directory <- file.path(data_path, "Connectivity", BaseDir)
 
-# Directory <- "/home/charlotte/Bureau/SDM/IDF_k4/Season/Connectivity_RFspat_VC90_2026-05" # repertory with outputs from Predict_act
-
 
 START <- Sys.time()
 
 LongMigrant <- c("Nyclei", "Nycnoc", "Pipnat", "Nyclas", "Vesmur")
 
-# Table_Dist = read_delim("/home/charlotte/Documents/Donnees vigie-chiro/Maximum_distance_seasonal_movements.csv")
 Table_Dist <- read_delim("/sps/mnhn/croemer/data/observations/donnees_vigie_chiro/Maximum_distance_seasonal_movements.csv")
 
 Sp <- opt$species
