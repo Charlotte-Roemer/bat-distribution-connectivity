@@ -718,6 +718,7 @@ cat("Preparing cross-validation indices", fill = TRUE)
 
 print(class(DataSaison))
 print(crs(DataSaison))
+print(names(DataSaison))
 print(class(aoi))
 print(crs(aoi))
 

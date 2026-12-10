@@ -439,9 +439,9 @@ filter_by_median_season_grid <- function(data, region) {
     dplyr::group_modify(~ slice_median(., "nb_contacts"), .groups = "keep") |>
     dplyr::ungroup() 
 
-  data <- data %>%
-    sf::st_as_sf(coords = c("X", "Y"), crs = 4326) %>%
-    st_transform(2154)
+  # data <- data %>%
+  #   sf::st_as_sf(coords = c("X", "Y"), crs = 4326) %>%
+  #   st_transform(2154)
 }
 
 
