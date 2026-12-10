@@ -717,10 +717,10 @@ START <- Sys.time()
 cat("Preparing cross-validation indices", fill = TRUE)
 
 print(class(DataSaison))
-print(crs(DataSaison))
+print(st_crs(DataSaison))
 print(names(DataSaison))
 print(class(aoi))
-print(crs(aoi))
+print(st_crs(aoi))
 
 k_folds = 5
 sfolds <- CAST::knndm(DataSaison, aoi, k = k_folds, maxp = 0.25) # k = number of folds
