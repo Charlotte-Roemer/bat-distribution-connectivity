@@ -234,14 +234,15 @@ for (k in 1:N_paths) {
     ) # get xy for each point
 
     # Plot
-    plot(raster(land_cost_sub_YEAR_final))
-    plot(pt_Origin, add = T)
-    plot(pt_Goal, add = T)
+    plot(Act_layer)
+    plot(pt_Origin, add = T, col="white")
+    plot(pt_Goal, add = T, col="white")
+
 
     # -------- Check max distance --------
 
-    x_vecteur <- goal_xy[1] - origin_xy[1]
-    y_vecteur <- goal_xy[2] - origin_xy[2]
+    x_vecteur <- as.numeric(goal_xy[1] - origin_xy[1])
+    y_vecteur <- as.numeric(goal_xy[2] - origin_xy[2])
 
     if (x_vecteur == 0 || y_vecteur == 0) {
       print("Origin and goal are probably the same point")
