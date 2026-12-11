@@ -329,7 +329,7 @@ for (k in 1:N_paths) {
     if (cellStats(pasT, max) > 0) { # only if the raster contains some value (passage sometimes produces empty rasters...)
       UniqueName <- paste0(format(Sys.Date(), "%Y%m%d"), "_", Sys.getpid(), "_", k, "_", sample.int(1e9, 1))
       writeRaster(pasT, paste0(Directory, "/", Sp, "_", opt$region, "_", opt$theta, "_", Season, "_", UniqueName, ".tif"), overwrite = TRUE)
-      write_csv(Coord_tab, paste0(Directory, "/", Sp, "_", opt$region, "_", opt$theta, "_", Season, "_", UniqueName, ".csv"))
+      #write_csv(Coord_tab, paste0(Directory, "/", Sp, "_", opt$region, "_", opt$theta, "_", Season, "_", UniqueName, ".csv"))
     }
 
     break
