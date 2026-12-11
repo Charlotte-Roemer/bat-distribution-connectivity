@@ -180,12 +180,6 @@ DistanceMaxSp <- Table_Dist$Dist_migration_max[which(Table_Dist$Species == Sp_fo
 Season <- str_to_upper(opt$season)
 cat(Sp, Season, "\n")
 
-# Read Transition
-print("Load transition")
-land_cond_sub <- land_cost_sub_YEAR_final
-crs(land_cond_sub) <- "EPSG:2154"
-print(object.size(land_cond_sub))
-
 # -------- Select layer for season --------
 if(opt$season == "spring") {
   Act_layer = dataa_ALLSPRING
@@ -197,7 +191,7 @@ if(opt$season == "spring") {
   stop("erreur : wrong season selected")
 }
 
-Act_layer_df <- as.data.frame(Act_layer, xy = TRUE, na.rm = TRUE)
+Act_layer_df <- raster::as.data.frame(Act_layer, xy = TRUE, na.rm = TRUE)
 
 # -------- Tries to calculate paths for N_paths attempts --------
 
@@ -238,7 +232,7 @@ for (k in 1:N_paths) {
     ) # get xy for each point
 
     # Plot
-    plot(raster(land_cond_sub))
+    plot(raster(land_cost_sub_YEAR_final))
     plot(pt_Origin, add = T)
     plot(pt_Goal, add = T)
 
@@ -320,7 +314,7 @@ for (k in 1:N_paths) {
     # -------- Calculate path --------
 
     pasT <- passage(
-      land_cond_sub,
+      land_cost_sub_YEAR_final,
       pt_Origin,
       pt_Goal,
       theta = opt$theta
