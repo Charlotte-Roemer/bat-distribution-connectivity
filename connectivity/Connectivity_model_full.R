@@ -191,6 +191,10 @@ if(opt$season == "spring") {
   stop("erreur : wrong season selected")
 }
 
+print(class(Act_layer))
+print(methods("as.data.frame"))
+print(getS3method("as.data.frame", "RasterLayer", envir = asNamespace("raster")))
+
 Act_layer_df <- raster::as.data.frame(Act_layer, xy = TRUE, na.rm = TRUE)
 
 # -------- Tries to calculate paths for N_paths attempts --------
