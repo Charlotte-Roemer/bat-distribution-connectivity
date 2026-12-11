@@ -182,11 +182,11 @@ cat(Sp, Season, "\n")
 
 # -------- Select layer for season --------
 if(opt$season == "spring") {
-  Act_layer = dataa_ALLSPRING
+  Act_layer = dataa_ALLSPRING[[1]]
 }else if(opt$season == "summer"){
-  Act_layer = dataa_ALLSUMMER
+  Act_layer = dataa_ALLSUMMER[[1]]
 }else if(opt$season == "autumn"){
-  Act_layer = dataa_ALLAUTUMN
+  Act_layer = dataa_ALLAUTUMN[[1]]
 }else{
   stop("erreur : wrong season selected")
 }
