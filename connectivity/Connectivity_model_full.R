@@ -221,15 +221,15 @@ for (k in 1:N_paths) {
     print(origin_xy)
     print(goal_xy)
 
-    Coord_tab <- as.data.frame(rbind(origin_xy, goal_xy))
+    #Coord_tab <- as.data.frame(rbind(origin_xy, goal_xy))
 
     pt_Origin <- SpatialPoints(
-      matrix(origin_xy, ncol = 2),
+      origin_xy,
       proj4string = CRS("EPSG:2154")
     ) # get xy for each point
 
     pt_Goal <- SpatialPoints(
-      matrix(goal_xy, ncol = 2),
+      goal_xy,
       proj4string = CRS("EPSG:2154")
     ) # get xy for each point
 
