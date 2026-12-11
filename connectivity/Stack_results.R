@@ -26,7 +26,8 @@ opt <- optparse::parse_args(opt_parser)
 
 Threshold = opt$threshold
 Sp = opt$species
-ListTimes = c("SPRING", "AUTUMN")
+ListTimes = c("AUTUMN")
+#ListTimes = c("SPRING", "AUTUMN")
 
 print(Sp)
 
