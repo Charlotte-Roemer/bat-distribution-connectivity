@@ -39,10 +39,10 @@ option_list <- list(
     type = "character", default = "nb_contacts",
     help = "Which value do you want to predict ? nbcontacts, acticlass"
   ),
-  # optparse::make_option(c("-p", "--period"),
-  #   type = "character", default = "year",
-  #   help = "Which activity are you modelling year, spring, summer or autumn"
-  # ),
+  optparse::make_option(c("-p", "--period"),
+    type = "character", default = "year",
+    help = "Which activity are you modelling year, spring, summer or autumn"
+  ),
   optparse::make_option(c("--theta"),
     type = "numeric", default = "15",
     help = "Which value for theta ? Between 0 and 20"
