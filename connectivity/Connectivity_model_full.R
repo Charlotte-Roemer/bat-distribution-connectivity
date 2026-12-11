@@ -53,7 +53,7 @@ option_list <- list(
   )
 )
 
-N_paths <- 500 # number of pathways to calculate --> all paths do not suceed so choose much more than the target
+N_paths <- 100 # number of pathways to calculate --> all paths do not suceed so choose much more than the target
 
 # Parse options to opt object
 opt_parser <- optparse::OptionParser(option_list = option_list)
@@ -197,9 +197,9 @@ if(opt$season == "spring") {
   stop("erreur : wrong season selected")
 }
 
+Act_layer_df <- as.data.frame(Act_layer, xy = TRUE, na.rm = TRUE)
 
 # -------- Tries to calculate paths for N_paths attempts --------
-
 
 for (k in 1:N_paths) {
   print(k)
@@ -209,11 +209,18 @@ for (k in 1:N_paths) {
 
     # -------- Draw random points --------
 
-    idx_origin <- sample.int(nrow(coords_mat), 1) # ICI METTRE UN POIDS EQUIVALENT A L'ACTIVITE !!!
-    idx_goal <- sample.int(nrow(coords_mat), 1) # ICI METTRE UN POIDS EQUIVALENT A L'ACTIVITE !!!
+    # idx_origin <- sample.int(nrow(Act_layer), 1)
+    # idx_goal <- sample.int(nrow(Act_layer), 1)
  
-    origin_xy <- coords_mat[idx_origin, ]
-    goal_xy <- coords_mat[idx_goal, ]
+    # origin_xy <- Act_layer[idx_origin, ]
+    # goal_xy <- Act_layer[idx_goal, ]
+
+    # Sample origin ang goal randomly with weight on activity
+    idx_origin = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
+    idx_goal = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
+
+    origin_xy =  data.frame(x = idx_origin$x, y = idx_origin$y)
+    goal_xy = data.frame(x = idx_goal$x, y = idx_goal$y)
 
     print(origin_xy)
     print(goal_xy)
