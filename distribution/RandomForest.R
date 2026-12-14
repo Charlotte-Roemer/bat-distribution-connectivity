@@ -855,8 +855,11 @@ if (selection == "PCA") { # All variables
   other_vars <- other_vars[!(other_vars %in% c("SpSaison", "SpAltiM"))]
 
   predictors_occs <- data[, occsol_vars]
+  print(predictors_occs)
   predictors_bioc <- data[, bioclim_vars]
+  print(predictors_bioc)
   predictors_other <- data[, other_vars]
+  print(predictors_other)
 
   print("C")
 

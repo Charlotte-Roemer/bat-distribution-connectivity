@@ -348,6 +348,9 @@ def_int_classes <- function(data) {
 #------------------------------------------------------------------------------#
 
 get_components <- function(predictors, prefix) {
+
+  print("0")
+
   res <- FactoMineR::PCA(predictors, graph = FALSE)
 
   print("1")
