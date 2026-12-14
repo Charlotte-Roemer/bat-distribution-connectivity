@@ -829,6 +829,8 @@ if (selection == "PCA") { # All variables
   small_vars <- endsWith(names(DataSaison), "S")
   small_vars <- names(DataSaison)[small_vars]
 
+  print("A")
+
   data <- DataSaison |>
     select(!all_of(small_vars))
 
@@ -844,6 +846,8 @@ if (selection == "PCA") { # All variables
   names_data <- names_data[!(names_data %in% bioclim_vars)]
   names_data <- names_data[!(names_data %in% occsol_vars)]
 
+  print("B")
+
   # PCA for other variables
   other_vars <- startsWith(names_data, "Sp")
 
@@ -854,24 +858,36 @@ if (selection == "PCA") { # All variables
   predictors_bioc <- data[, bioclim_vars]
   predictors_other <- data[, other_vars]
 
+  print("C")
+
   # Do PCA
   bioclim <- get_components(predictors_bioc, "bioclim")
   bioclim_pc_vars <- bioclim$components
 
+  print("D")
+
   occsol <- get_components(predictors_occs, "occsol")
   occsol_pc_vars <- occsol$components
 
+  print("E")
+
   others <- get_components(predictors_other, "autres")
   other_pc_vars <- others$components
+
+  print("F")
 
   # Save ACP results
   saveRDS(bioclim$acp, file.path(Output, paste0("acp_bioclim_", Sp_real, "_", opt$period, ".rds")))
   saveRDS(occsol$acp, file.path(Output, paste0("acp_occsol_", Sp_real, "_", opt$period, ".rds")))
   saveRDS(others$acp, file.path(Output, paste0("acp_autres_", Sp_real, "_", opt$period, ".rds")))
 
+  print("G")
+
   vars <- cbind(occsol_pc_vars, bioclim_pc_vars, other_pc_vars)
   DataSaison <- cbind(DataSaison, vars)
   Prednames <- names(vars)
+
+  print("H")
 
   # Perform automatic selection of variables
 } else if (selection == "VSURF") { 
