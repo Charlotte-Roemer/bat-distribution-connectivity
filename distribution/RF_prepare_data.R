@@ -350,13 +350,19 @@ def_int_classes <- function(data) {
 get_components <- function(predictors, prefix) {
   res <- FactoMineR::PCA(predictors, graph = FALSE)
 
+  print("1")
+
   # get number of components for brokenstick
   total_comp <- nrow(res$eig)
 
   res <- FactoMineR::PCA(predictors, ncp = total_comp, graph = FALSE)
   pcent_variance <- res$eig[, 2L]
 
+  print("2")
+
   broken_stick <- PCDimension::brokenStick(1L:total_comp, total_comp)
+
+  print("3")
 
   nb_comp <- sum(pcent_variance > broken_stick * 100L)
   print(nb_comp)
