@@ -832,7 +832,7 @@ if (selection == "PCA") { # All variables
   data <- DataSaison %>%
     as.data.frame() %>%
     select(!all_of(small_vars)) %>%
-    select(-geometry)
+    select(-geometry, -SpGite)
 
   # PCA for Habitat variables
   occsol_vars <- startsWith(names(data), "SpHOCS")
@@ -856,14 +856,14 @@ if (selection == "PCA") { # All variables
   predictors_bioc <- data[, bioclim_vars]
   predictors_other <- data[, other_vars]
 
-  print(colSums(is.na(predictors_other)))
-  print(sapply(predictors_other, function(x) {
-  if (is.numeric(x)) sum(!is.finite(x)) else NA
-}))
-  print(sapply(predictors_other, function(x) {
-  length(unique(x[!is.na(x)]))
-}))
-  print(sapply(predictors_other, class))
+#   print(colSums(is.na(predictors_other)))
+#   print(sapply(predictors_other, function(x) {
+#   if (is.numeric(x)) sum(!is.finite(x)) else NA
+# }))
+#   print(sapply(predictors_other, function(x) {
+#   length(unique(x[!is.na(x)]))
+# }))
+#   print(sapply(predictors_other, class))
 
   print("C")
 
