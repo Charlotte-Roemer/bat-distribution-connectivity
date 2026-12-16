@@ -193,8 +193,8 @@ for (acp in acp_names) {
 
   cat("Getting number of components :", fill = TRUE)
 
-  print(readLines(train_data_file, n = 5)
-  print(names(read.csv(train_data_file, nrows = 0))))
+  print(readLines(train_data_file, n = 5))
+  print(names(read.csv(train_data_file, nrows = 0)))
   train_data <- read.csv(
   train_data_file,
   row.names = NULL
