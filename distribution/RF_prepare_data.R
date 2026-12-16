@@ -452,7 +452,11 @@ filter_by_median_season_grid <- function(data, region) {
 
 
 get_comp_nb <- function(data, name, data_path) {
-  train_data <- read.csv(data)
+  train_data <- read.csv(data, row.names = NULL)
+  print(dim(train_data))
+  print(names(train_data))
+  print(head(train_data))
+
   colonnes <- names(train_data)
 
   search_pattern <- paste0("^Dim.*", name, "$")
