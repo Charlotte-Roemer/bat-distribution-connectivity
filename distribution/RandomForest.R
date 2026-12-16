@@ -829,10 +829,10 @@ if (selection == "PCA") { # All variables
   small_vars <- endsWith(names(DataSaison), "S")
   small_vars <- names(DataSaison)[small_vars]
 
-  print("A")
-
-  data <- DataSaison |>
-    select(!all_of(small_vars))
+  data <- DataSaison %>%
+    as.data.frame() %>%
+    select(!all_of(small_vars)) %>%
+    select(-geometry)
 
   # PCA for Habitat variables
   occsol_vars <- startsWith(names(data), "SpHOCS")
@@ -846,26 +846,24 @@ if (selection == "PCA") { # All variables
   names_data <- names_data[!(names_data %in% bioclim_vars)]
   names_data <- names_data[!(names_data %in% occsol_vars)]
 
-  print("B")
-
   # PCA for other variables
   other_vars <- startsWith(names_data, "Sp")
 
   other_vars <- names_data[other_vars]
   other_vars <- other_vars[!(other_vars %in% c("SpSaison", "SpAltiM"))]
 
-  predictors_occs <- as.data.frame(data[, occsol_vars])
-  predictors_occs = predictors_occs %>%
-      select(-geometry)
-  print(class(predictors_occs))
-  predictors_bioc <- as.data.frame(data[, bioclim_vars])
-  predictors_bioc = predictors_bioc %>%
-      select(-geometry)
-  print(class(predictors_bioc))
-  predictors_other <- as.data.frame(data[, other_vars])
-  predictors_other = predictors_other %>%
-      select(-geometry)
-  print(class(predictors_other))
+  predictors_occs <- data[, occsol_vars]
+  predictors_bioc <- data[, bioclim_vars]
+  predictors_other <- data[, other_vars]
+
+  print(colSums(is.na(predictors_other)))
+  print(sapply(predictors_other, function(x) {
+  if (is.numeric(x)) sum(!is.finite(x)) else NA
+}))
+  print(sapply(predictors_other, function(x) {
+  length(unique(x[!is.na(x)]))
+}))
+  print(sapply(predictors_other, class))
 
   print("C")
 
