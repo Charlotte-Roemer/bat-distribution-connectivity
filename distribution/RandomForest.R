@@ -57,9 +57,6 @@ option_list <- list(
     type = "character", default = "nb_contacts",
     help = "Which value do you want to predict ? nbcontacts, acticlass, log"
   ),
-  # optparse::make_option(c("-k", "--keep"),
-  #   action = "store_true", help = "Do you want to save a test dataset ?"
-  # ),
   optparse::make_option(c("-e", "--evaluation"),
     type = "logical", default = "TRUE",
     help = "Do you want to make folds to evaluate the performance ?"
@@ -71,12 +68,6 @@ opt <- optparse::parse_args(opt_parser)
 data_sel <- opt$data_sel
 activite <- opt$acti
 periode <- opt$period
-# print(opt$keep)
-
-# if (opt$keep == TRUE) {
-#   test_years <- c(2021, 2022, 2023, 2024) # here set the years you want to use as testing data
-# }
-
 
 #### Options ####--------------------------------------------------------
 
@@ -257,11 +248,6 @@ if (Sp_real == "Myocry") {
 
 #### Prepare dataset for each species ####------------------------------------------------------
 
-
-# for (i in seq_along(ListSp))
-# {
-# DataSp <- subset(DataCPL3, DataCPL3$espece == ListSp[i]) # subset species
-
 # subset species
 if (Sp == "Plesp") {
   DataSp <- subset(DataCPL3, DataCPL3$espece %in% c("Pleaur", "Plemac", "Pleaus"))
@@ -288,10 +274,6 @@ DataCPL3$Nuit <- as.Date(DataCPL3$Nuit)
 DataSpSL_w0_2 <- full_join(DataSp, DataCPL3_unique) # Adds the nights with absence
 colnames(DataSpSL_w0_2)[which(colnames(DataSpSL_w0_2) == "point")] <- "nom"
 
-# print("summary of coordinates SelParSL")
-# print(summary(SelParSL$longitude))
-# print(summary(SelParSL$latitude))
-
 # performs a partial join (updates columns of DataSpSL_w0_2 with info of SelParSL)
 n <- names(SelParSL)
 DataSpSL_w0_2 <- DataSpSL_w0_2[SelParSL, on = .(participation), (n) := mget(paste0("i.", n))]
@@ -299,20 +281,14 @@ DataSpSL_w0_2 <- DataSpSL_w0_2[SelParSL, on = .(participation), (n) := mget(past
 DataSpSL_w0_2$nb_contacts[is.na(DataSpSL_w0_2$nb_contacts)] <- 0L
 DataSpSL_w0_2$score_max[is.na(DataSpSL_w0_2$score_max)] <- 0L
 DataSpSL_w0_2$groupe[is.na(DataSpSL_w0_2$groupe)] <- "bat"
-# DataSpSL_w0_2$espece[is.na(DataSpSL_w0_2$espece)] <- ListSp[i]
 DataSpSL_w0_2$espece[is.na(DataSpSL_w0_2$espece)] <- Sp
-# print("dim(DataSpSL_w0_2) before removing NA in coordinates")
-# print(dim(DataSpSL_w0_2))
+
 DataSpSL_w0_2 = DataSpSL_w0_2 %>% 
 filter(!is.na(DataSpSL_w0_2$longitude)) #removes lines without coordinates (the sites_localites.txt is probably older than SpNuit)
-# print("dim(DataSpSL_w0_2) after removing NA in coordinates")
-# print(dim(DataSpSL_w0_2))
+
 cat("Absence data added", fill = TRUE)
 
 # Exclude sites outside region limits (square) :
-# print("summary of coordinates DataSpSL_w0_2")
-# print(summary(DataSpSL_w0_2$longitude))
-# print(summary(DataSpSL_w0_2$latitude))
 if (opt$region == "idf") { # if model if fore region of Paris
   DataSpSL_w0_2 <- subset(DataSpSL_w0_2, DataSpSL_w0_2$longitude < 5L &
     DataSpSL_w0_2$longitude > 0L &
@@ -342,10 +318,6 @@ if (opt$region == "europe" | opt$region == "french_neighbours") {
     DataSpSL_w0_2$longitude > -12L &
     DataSpSL_w0_2$latitude < 73L & DataSpSL_w0_2$latitude > 32L)
 }
-
-# print("summary of coordinates DataSpSL_w0_2 after cropping")
-# print(summary(DataSpSL_w0_2$longitude))
-# print(summary(DataSpSL_w0_2$latitude))
 
 # Excludes data outside of known area for acoustically cryptic species (doesn't work for Europe yet !!!)
 # Myonat
@@ -480,12 +452,6 @@ SpFDate <- yday(Date1)
 # If year effect must be accounted for
 DataSaison$SpYear <- year(Date1)
 
-# print("summary of coordinates DataSaison")
-# print(summary(DataSaison$longitude))
-# print(summary(DataSaison$latitude))
-# print("head(DataSaison)")
-# print(head(DataSaison))
-
 DataSaison_sf <- sf::st_as_sf(
   DataSaison,
   coords = c(x = "longitude", y = "latitude"),
@@ -533,29 +499,6 @@ Predictors <- DataSaison[, ..Prednames]
 DataSaison <- DataSaison |>
   drop_na(all_of(Prednames)) |> # deletes rows without predictor (outdated GI table)
   drop_na(nb_contacts) # deletes rows without contacts (people did not upload their data)
-
-
-# DataSaison$SpGite <- NULL
-
-# select only one value per 500m square :
-# ... add code here
-# print("Keeping only one night per 500sq/15days")
-# DataTest <- DataSaison[duplicated(DataSaison$code), ]
-# DataSaison <- DataSaison[!duplicated(DataSaison$code), ]
-# print("Rows in training dataset")
-# print(nrow(DataSaison))
-
-# print("Rows removed")
-# print(nrow(DataTest))
-
-# filtering excessive values
-# quant <- quantile(DataSaison$nb_contacts, probs = 0.98)
-# print(head(DataSaison[, "nb_contacts"]))
-
-# DataSaison <- DataSaison[DataSaison$nb_contacts <= quant, ]
-
-# moran <- check_moran(DataSaison, "nb_contacts")
-
 
 # Statistics for paper
 
@@ -630,7 +573,6 @@ DataSaison_sf <- DataSaison_sf |>
 DataSaison_sf <- DataSaison_sf |>
   dplyr::filter(Spwind < 6L)
 DataSaison_sf <- DataSaison_sf |>
- # dplyr::filter(dplyr::between(Sptemp, -4L, 4L))
    dplyr::filter(Sptemp > -10L)
 
 print("number of cases where activity is > 0 bat passes/night :")
@@ -643,10 +585,7 @@ print("Preparing response variable")
 print(activite)
 
 # Define classes of activity
-#DataSaison_sf$acti_class <- def_classes(DataSaison_sf)
 DataSaison_sf$acti_class <- def_int_classes(DataSaison_sf)
-#DataSaison$acti_class <- factor(DataSaison$acti_class, levels = c("NoAct", "Faible", "Moyen", "Fort", "TresFort"))
-#samp_sizes <- def_sample_vector(DataSaison, "acti_class", 0.66)
 
 # Define raw activity
 if (activite == "nbcontacts") {
@@ -677,10 +616,6 @@ print("Seasons before filter")
 print(unique(DataSaison_sf$SpSaison))
 
 DataSaison_sf <- DataSaison_sf[dplyr::between(DataSaison_sf$day, p_start, p_end), ]
-# if (opt$keep == TRUE) {
-#   DataTest <- DataTest[dplyr::between(DataTest$day, p_start, p_end), ]
-# }
-# DataSaison_sf <- subset(DataSaison_sf, DataSaison_sf$SpSaison == opt$period)
 
 print("Seasons after filter")
 print(unique(DataSaison_sf$SpSaison))
@@ -701,13 +636,6 @@ if(data_sel == "median"){
 
 DataSaison <- DataSaison_sf
 
-# DataSaison_sf <- st_as_sf(DataSaison_sf,
-#   coords = c(x = "longitude", y = "latitude"),
-#   remove = FALSE,
-#   crs = 4326L
-# ) |>
-#   st_transform(2154L)
-
 #### Modelling ####-----------------------------------------------------------
 
 set.seed(123)
@@ -715,12 +643,6 @@ set.seed(123)
 START <- Sys.time()
 
 cat("Preparing cross-validation indices", fill = TRUE)
-
-# print(class(DataSaison))
-# print(st_crs(DataSaison))
-# print(names(DataSaison))
-# print(class(aoi))
-# print(st_crs(aoi))
 
 k_folds = 5
 sfolds <- CAST::knndm(DataSaison, aoi, k = k_folds, maxp = 0.25) # k = number of folds
@@ -763,8 +685,6 @@ if(activite == "nb_contacts" | activite == "log"){
   sindx <- CreateSpacetimeFolds(DataSaison,
   spacevar = "sfold",
   class = "fold_class", 
-  ## timevar = "fortnight",
-  #k = 10L
   k = k_folds
 )
 }else if (activite == "acti_class"){
@@ -776,18 +696,6 @@ if(activite == "nb_contacts" | activite == "log"){
 )
 }
 
-# print("sfold")
-# print(table(DataSaison$sfold))
-# print(length(unique(DataSaison$sfold)))
-# print(unique(DataSaison$sfold))
-
-# print("k_folds")
-# print(k_folds)
-
-# print(colnames(DataSaison))
-
-
-
 sctrl <- caret::trainControl(
   method = "cv",
   index = sindx$index,
@@ -795,17 +703,6 @@ sctrl <- caret::trainControl(
 )
 
 cat("Cross-validation indices prepared", fill = TRUE)
-# if (opt$keep == TRUE) {
-#   write.csv(
-#     DataTest,
-#     file.path(
-#       Output,
-#       paste0(
-#         Sp_real, "_", opt$period, "_", opt$region, "_", ThresholdSort, "_datatest.csv"
-#       )
-#     )
-#   )
-# }
 
 # Make PCA for response variable if chosen as option
 if (selection == "PCA") { # All variables
@@ -855,15 +752,6 @@ if (selection == "PCA") { # All variables
   predictors_occs <- data[, occsol_vars]
   predictors_bioc <- data[, bioclim_vars]
   predictors_other <- data[, other_vars]
-
-#   print(colSums(is.na(predictors_other)))
-#   print(sapply(predictors_other, function(x) {
-#   if (is.numeric(x)) sum(!is.finite(x)) else NA
-# }))
-#   print(sapply(predictors_other, function(x) {
-#   length(unique(x[!is.na(x)]))
-# }))
-#   print(sapply(predictors_other, class))
 
   # Do PCA
   bioclim <- get_components(predictors_bioc, "bioclim")

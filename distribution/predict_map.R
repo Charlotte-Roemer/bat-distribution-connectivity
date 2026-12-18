@@ -193,16 +193,7 @@ for (acp in acp_names) {
 
   cat("Getting number of components :", fill = TRUE)
 
-  #print(readLines(train_data_file, n = 5))
-  #print(names(read.csv(train_data_file, nrows = 0)))
-  #train_data <- read.csv(
-  #train_data_file,
-  #row.names = NULL
-  #)
-  #print("READ OK")
-
-
-  comp_nb <- get_comp_nb(train_data_file, acp, model_location)
+   comp_nb <- get_comp_nb(train_data_file, acp, model_location)
 
   cat(paste("Components : ", comp_nb), fill = TRUE)
 
@@ -226,7 +217,6 @@ for (acp in acp_names) {
 }
 pred_data <- as.data.frame(pred_data)
 pred_names <- names(pred_data)
-#missing_vars <- setdiff(train_names, c(pred_names, ".outcome")) # pour connaitre les colonnes à ajouter
 missing_vars <- setdiff(required_vars, pred_names) # pour connaitre les colonnes à ajouter
 cat(paste("missing vars : ", missing_vars), fill = TRUE)
 
@@ -243,7 +233,6 @@ pred_data_sf <- st_as_sf(pred_data, coords = c(x = "X", y = "Y"), crs = 4326L) |
 cat("data_sf ok", fill = TRUE)
 
 X_pred <- pred_data_sf |>
-  # dplyr::select(dplyr::starts_with("Sp")) |>
   sf::st_drop_geometry()
 X_pred[is.na(X_pred)] <- 0
 
@@ -252,54 +241,7 @@ print("X pred done")
 chunk_size <- 10000
 n <- nrow(X_pred)
 
-# y_pred <- numeric(n)
-# y_sd   <- numeric(n)  # incertitude (écart-type)
-
 start_idx <- seq(1, n, by = chunk_size)
-
-# for (i in start_idx) {
-#   idx <- i:min(i + chunk_size - 1, n)
-  
-#   pred <- predict(
-#     model$finalModel,
-#     X_pred[idx, model$finalModel$xNames],
-#     predict.all = TRUE
-#   )
-  
-#   # moyenne
-#   y_pred[idx] <- pred$aggregate
-  
-#   # incertitude = sd des arbres
-#   y_sd[idx] <- apply(pred$individual, 1, sd)
-# }
-
-# # ----------------------------------------------------------
-# # FINAL PREDICTION
-# # using full model
-# # ----------------------------------------------------------
-
-# y_pred <- numeric(n)
-
-# start_idx <- seq(1, n, by = chunk_size)
-
-# cat(
-#   "predicting final model",
-#   fill = TRUE
-# )
-
-# for(i in start_idx) {
-
-#   idx <- i:min(i + chunk_size - 1, n)
-
-#   y_pred[idx] <- predict(
-#     model$spatmod$finalModel,
-#     #model$finalModel,
-#     X_pred[idx, model$spatmod$finalModel$xNames]
-#     #X_pred[idx, model$finalModel$xNames]
-#     #X_pred[idx, model$covariates]
-#   )
-# }
-
 
 # ----------------------------------------------------------
 # FINAL PREDICTION
@@ -357,84 +299,8 @@ y_sd <- apply(
 # coefficient of variation
 y_cv <- y_sd / pmax(abs(y_pred), 1e-6)
 
-
-# # ----------------------------------------------------------
-# # UNCERTAINTY
-# # using spatial folds
-# # ----------------------------------------------------------
-
-# if(!is.null(model$fold_models)) {
-
-#   print("Check model$fold_models")
-#   print(names(model))
-#   print(length(model$fold_models))
-
-#   nfolds <- length(model$fold_models)
-
-#   all_fold_preds <- matrix(
-#     NA,
-#     nrow = n,
-#     ncol = nfolds
-#   )
-
-#   for(f in seq_len(nfolds)) {
-
-#     cat(
-#       paste("predicting fold", f),
-#       fill = TRUE
-#     )
-
-#     fold_model <- model$fold_models[[f]]
-#     print(attr(fold_model, "xNames"))
-
-#     fold_pred <- numeric(n)
-
-#     for(i in start_idx) {
-
-#       idx <- i:min(i + chunk_size - 1, n)
-#       xnames <- attr(fold_model, "xNames")
-
-#       fold_pred[idx] <- predict(
-#         fold_model,
-#         #X_pred[idx, fold_model$xNames]
-#         X_pred[idx, xnames, drop = FALSE]
-#       )
-#     }
-
-#     all_fold_preds[, f] <- fold_pred
-#   }
-
-#   # SD across folds
-#   y_sd <- apply(
-#     all_fold_preds,
-#     1,
-#     sd,
-#     na.rm = TRUE
-#   )
-
-#   # coefficient of variation
-#   #y_cv <- y_sd / abs(y_pred)
-#   y_cv <- y_sd / pmax(abs(y_pred), 1e-6)
-
-#   print("check all_fold_preds")
-#   print(dim(all_fold_preds))
-#   print(summary(all_fold_preds))
-#   print(sum(is.na(all_fold_preds)))
-
-# } else {
-
-#   y_sd <- rep(NA, n)
-#   y_cv <- rep(NA, n)
-
-#   print("WARNING: model$fold_models is NULL")
-
-# }
-
 print("prediction done!")
 
-#x_predict_map <- cbind(pred_data_sf, y_pred)
-#stat <- y_sd # calculates the uncertainty of the predictions
-#x_predict_map <- cbind(x_predict_map, stat)
 x_predict_map <- cbind(
   pred_data_sf,
   y_pred,

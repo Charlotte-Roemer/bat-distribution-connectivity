@@ -71,13 +71,6 @@ print(summary(site_loc$latitude))
   cat("Merging Site locations and participations", fill = TRUE)
   sel_par_sl <- merge(site_loc, sel_par, by.x = c("site", "nom"), by.y = c("site", "point"))
 
-  #  TEST
-  # write.csv(sel_par_sl, file.path(
-  #   Output,
-  #   paste0(
-  #     "test_dat", "_selparsl.txt"
-  #   )
-  # ))
   cat("Merge done", fill = TRUE)
   coord_par <- aggregate(sel_par_sl$participation,
     by = c(
@@ -99,13 +92,7 @@ print(summary(site_loc$latitude))
     coord_sig,
     by = c("longitude", "latitude", "Nuit")
   )
-  # TEST
-  # write.csv(coord_ps, file.path(
-  #   Output,
-  #   paste0(
-  #     "test_dat", "_coordps.txt"
-  #   )
-  # ))
+
   cat("Merged", fill = TRUE)
   coord_ps[is.na(coord_ps)] <- 0
   testPar <- grepl(args[6L], names(coord_ps))
@@ -114,14 +101,6 @@ print(summary(site_loc$latitude))
   cat("data subseted", fill = TRUE)
   cat(numPar[1L], fill = TRUE)
 
-  # TEST
-
-  # write.csv(numPar, file.path(
-  #   Output,
-  #   paste0(
-  #     "test_dat", "_numpar.txt"
-  #   )
-  # ))
   coord_ps$participation <- as.data.frame(coord_ps)[, numPar[1L]]
 
   cat("Done... ready to return data", fill = TRUE)
@@ -133,58 +112,6 @@ print(summary(site_loc$latitude))
 }
 
 #------------------------------------------------------------------------------#
-#     Function to classify activity without test for classification RF         #
-#------------------------------------------------------------------------------#
-
-# def_classes <- function(data) {
-#   data_no_zero <- data[data$nb_contacts > 0, ]
-#   quant <- quantile(
-#     x = unlist(data_no_zero$nb_contacts),
-#     c(0.25, 0.50, 0.75),
-#     na.rm = TRUE
-#   )
-#   data$acti_class[data$nb_contacts <= quant[1]] <- "Faible"
-#   data$acti_class[data$nb_contacts == 0] <- "NoAct"
-#   data$acti_class[data$nb_contacts > quant[1] & data$nb_contacts <= quant[2]] <- "Moyen"
-#   data$acti_class[data$nb_contacts > quant[2] & data$nb_contacts <= quant[3]] <- "Fort"
-#   data$acti_class[data$nb_contacts > quant[3]] <- "TresFort"
-#   data$acti_class <- factor(data$acti_class, levels = c("NoAct", "Faible", "Moyen", "Fort", "TresFort"))
-
-#   data$acti_class
-# }
-
-
-#------------------------------------------------------------------------------#
-#             Function to classify activity for classification RF              #
-#------------------------------------------------------------------------------#
-
-# def_classes_test <- function(data, data_test) {
-#   data_no_zero <- data[data$nb_contacts > 0, ]
-#   quant <- quantile(
-#     x = unlist(data_no_zero$nb_contacts),
-#     c(0.25, 0.50, 0.75),
-#     na.rm = TRUE
-#   )
-#   data$acti_class[data$nb_contacts <= quant[1]] <- "Faible"
-#   data$acti_class[data$nb_contacts == 0] <- "NoAct"
-#   data$acti_class[data$nb_contacts > quant[1] & data$nb_contacts <= quant[2]] <- "Moyen"
-#   data$acti_class[data$nb_contacts > quant[2] & data$nb_contacts <= quant[3]] <- "Fort"
-#   data$acti_class[data$nb_contacts > quant[3]] <- "TresFort"
-#   data$acti_class <- factor(data$acti_class, levels = c("NoAct", "Faible", "Moyen", "Fort", "TresFort"))
-#   data_test$acti_class[data_test$nb_contacts <= quant[1]] <- "Faible"
-#   data_test$acti_class[data_test$nb_contacts == 0] <- "NoAct"
-#   data_test$acti_class[data_test$nb_contacts > quant[1] & data_test$nb_contacts <= quant[2]] <- "Moyen"
-#   data_test$acti_class[data_test$nb_contacts > quant[2] & data_test$nb_contacts <= quant[3]] <- "Fort"
-#   data_test$acti_class[data_test$nb_contacts > quant[3]] <- "TresFort"
-#   data_test$acti_class <- factor(data_test$acti_class, levels = c("NoAct", "Faible", "Moyen", "Fort", "TresFort"))
-
-#   list(
-#     train = data$acti_class, test = data_test$acti_class
-#   )
-# }
-
-
-#------------------------------------------------------------------------------#
 #           Function to produce equilibrate sample size vector                 #
 #------------------------------------------------------------------------------#
 
@@ -192,27 +119,6 @@ def_sample_vector <- function(data, column, proportion) {
   prop <- ceiling(proportion * min(summary(data[[column]])))
   rep(prop, length(summary(data[[column]])))
 }
-
-#------------------------------------------------------------------------------#
-#        Function to classify activity without test for regression RF          #
-#------------------------------------------------------------------------------#
-
-
-# def_int_classes <- function(data) {
-#   data_no_zero <- data[data$nb_contacts > 0, ]
-#   quant <- quantile(
-#     x = unlist(data_no_zero$nb_contacts),
-#     c(0.25, 0.50, 0.75),
-#     na.rm = TRUE
-#   )
-#   data$acti_int_class[data$nb_contacts <= quant[1]] <- 1
-#   data$acti_int_class[data$nb_contacts == 0] <- 0
-#   data$acti_int_class[data$nb_contacts > quant[1] & data$nb_contacts <= quant[2]] <- 2
-#   data$acti_int_class[data$nb_contacts > quant[2] & data$nb_contacts < quant[3]] <- 3
-#   data$acti_int_class[data$nb_contacts >= quant[3]] <- 4
-
-#   data$acti_int_class
-# }
 
 def_int_classes <- function(data) {
 
@@ -285,63 +191,6 @@ def_int_classes <- function(data) {
 
   return(data$acti_int_class)
 }
-
-#------------------------------------------------------------------------------#
-#          Function to classify activity with test for regression RF           #
-#------------------------------------------------------------------------------#
-
-
-# def_int_classes_test <- function(data, data_test) {
-#   data_no_zero <- data[data$nb_contacts > 0, ]
-#   quant <- quantile(
-#     x = unlist(data_no_zero$nb_contacts),
-#     c(0.25, 0.50, 0.75),
-#     na.rm = TRUE
-#   )
-#   data$acti_int_class[data$nb_contacts <= quant[1]] <- 1
-#   data$acti_int_class[data$nb_contacts == 0] <- 0
-#   data$acti_int_class[data$nb_contacts > quant[1] & data$nb_contacts <= quant[2]] <- 2
-#   data$acti_int_class[data$nb_contacts > quant[2] & data$nb_contacts < quant[3]] <- 3
-#   data$acti_int_class[data$nb_contacts >= quant[3]] <- 4
-
-#   data_test$acti_int_class[data_test$nb_contacts <= quant[1]] <- 1
-#   data_test$acti_int_class[data_test$nb_contacts == 0] <- 0
-#   data_test$acti_int_class[data_test$nb_contacts > quant[1] & data_test$nb_contacts <= quant[2]] <- 2
-#   data_test$acti_int_class[data_test$nb_contacts > quant[2] & data_test$nb_contacts < quant[3]] <- 3
-#   data_test$acti_int_class[data_test$nb_contacts >= quant[3]] <- 4
-
-#   list(train = data$acti_int_class, test = data_test$acti_int_class)
-# }
-
-
-#------------------------------------------------------------------------------#
-#            Function to select best predictors with VSURF                     #
-#------------------------------------------------------------------------------#
-
-# get_prednames <- function(df, prednames, response_var, samp_vector = NULL) {
-#   predictors <- df |>
-#     dplyr::select(all_of(prednames))
-
-#   if (response_var == "acti_class") {
-#     vsurf <- VSURF::VSURF(predictors,
-#       df$acti_class,
-#       parallel = TRUE,
-#       nmin = 0.5,
-#       clusterType = "MPI",
-#       sampsize = samp_vector
-#     )
-#   } else {
-#     response <- as.vector(df$nb_contacts)
-
-#     vsurf <- VSURF::VSURF(predictors,
-#       response,
-#       parallel = TRUE,
-#       clusterType = "MPI"
-#     )
-#   }
-#   vsurf$varselect.pred
-# }
-
 
 #------------------------------------------------------------------------------#
 #              Function to select best predictors with PCA                     #
@@ -453,9 +302,6 @@ filter_by_median_season_grid <- function(data, region) {
 
 get_comp_nb <- function(data, name, data_path) {
   train_data <- read.csv(data, row.names = NULL)
-  print(dim(train_data))
-  print(names(train_data))
-  print(head(train_data))
 
   colonnes <- names(train_data)
 
