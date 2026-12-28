@@ -207,109 +207,133 @@ for (k in 1:N_paths) {
   repeat {
     cat("NEW TRY\n")
 
-    # -------- Draw random points --------
+    # # -------- Draw random points --------
 
-    # idx_origin <- sample.int(nrow(Act_layer), 1)
-    # idx_goal <- sample.int(nrow(Act_layer), 1)
+    # # idx_origin <- sample.int(nrow(Act_layer), 1)
+    # # idx_goal <- sample.int(nrow(Act_layer), 1)
  
-    # origin_xy <- Act_layer[idx_origin, ]
-    # goal_xy <- Act_layer[idx_goal, ]
+    # # origin_xy <- Act_layer[idx_origin, ]
+    # # goal_xy <- Act_layer[idx_goal, ]
 
-    # Sample origin ang goal randomly with weight on activity
-    idx_origin = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
-    idx_goal = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
+    # # Sample origin ang goal randomly with weight on activity
+    # idx_origin = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
+    # idx_goal = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
 
-    origin_xy =  data.frame(x = idx_origin$x, y = idx_origin$y)
-    goal_xy = data.frame(x = idx_goal$x, y = idx_goal$y)
+    # origin_xy =  data.frame(x = idx_origin$x, y = idx_origin$y)
+    # goal_xy = data.frame(x = idx_goal$x, y = idx_goal$y)
 
-    print(origin_xy)
-    print(goal_xy)
+    # print(origin_xy)
+    # print(goal_xy)
 
-    #Coord_tab <- as.data.frame(rbind(origin_xy, goal_xy))
+    # #Coord_tab <- as.data.frame(rbind(origin_xy, goal_xy))
 
-    pt_Origin <- SpatialPoints(origin_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
-    pt_Goal <- SpatialPoints(goal_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
+    # pt_Origin <- SpatialPoints(origin_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
+    # pt_Goal <- SpatialPoints(goal_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
 
-    # Plot
-    plot(Act_layer)
-    plot(pt_Origin, add = T, col="white")
-    plot(pt_Goal, add = T, col="white")
+    # # Plot
+    # plot(Act_layer)
+    # plot(pt_Origin, add = T, col="white")
+    # plot(pt_Goal, add = T, col="white")
 
 
-    # -------- Check max distance --------
+    # # -------- Check max distance --------
 
-    x_vecteur <- as.numeric(goal_xy[1] - origin_xy[1])
-    y_vecteur <- as.numeric(goal_xy[2] - origin_xy[2])
+    # x_vecteur <- as.numeric(goal_xy[1] - origin_xy[1])
+    # y_vecteur <- as.numeric(goal_xy[2] - origin_xy[2])
 
-    if (x_vecteur == 0 || y_vecteur == 0) {
-      print("Origin and goal are probably the same point")
-      next
-    }
+    # if (x_vecteur == 0 || y_vecteur == 0) {
+    #   print("Origin and goal are probably the same point")
+    #   next
+    # }
 
-    Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
+    # Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
 
-    if (Distance >= DistanceMaxSp) {
-      print("Distance between points is too big:")
-      print(paste0("Distance = ", Distance))
-      print(paste0("While maximum distance = ", DistanceMaxSp))
-      next
-    }
+    # if (Distance >= DistanceMaxSp) {
+    #   print("Distance between points is too big:")
+    #   print(paste0("Distance = ", Distance))
+    #   print(paste0("While maximum distance = ", DistanceMaxSp))
+    #   next
+    # }
 
-    # -------- Check orientation + distance --------
+    # # -------- Check orientation + distance --------
 
-    # Calculate direction angle of vector between origin and goal
-    # atan2() returns an angle in radians acounting for x and y signs
+    # # Calculate direction angle of vector between origin and goal
+    # # atan2() returns an angle in radians acounting for x and y signs
 
-    orientation <- atan2(x_vecteur, y_vecteur) * 180 / pi
+    # orientation <- atan2(x_vecteur, y_vecteur) * 180 / pi
 
-    # Convert angle in degrees between 0 and 360
-    # atan2() can return negative values (-180 to +180)
-    # we thus add 360 and apply modulo 360
-    # examples :
-    #   -45  becomes 315
-    #   270  stays 270
+    # # Convert angle in degrees between 0 and 360
+    # # atan2() can return negative values (-180 to +180)
+    # # we thus add 360 and apply modulo 360
+    # # examples :
+    # #   -45  becomes 315
+    # #   270  stays 270
 
-    orientation <- (orientation + 360) %% 360
+    # orientation <- (orientation + 360) %% 360
 
-    # Change angle so that in Spring, North-East = 0
-    if (Season == "SPRING") {
-      orientation2 <-
-        ifelse(
-          orientation > 45,
-          orientation - 45,
-          -orientation - 45 + 360
-        )
-    }
+    # # Change angle so that in Spring, North-East = 0
+    # if (Season == "SPRING") {
+    #   orientation2 <-
+    #     ifelse(
+    #       orientation > 45,
+    #       orientation - 45,
+    #       -orientation - 45 + 360
+    #     )
+    # }
 
-    # Change angle so that in Autumn, South-West = 0
-    if (Season == "AUTUMN") {
-      orientation2 <-
-        ifelse(
-          orientation > 225,
-          orientation - 225,
-          -orientation - 225 + 360
-        )
-    }
+    # # Change angle so that in Autumn, South-West = 0
+    # if (Season == "AUTUMN") {
+    #   orientation2 <-
+    #     ifelse(
+    #       orientation > 225,
+    #       orientation - 225,
+    #       -orientation - 225 + 360
+    #     )
+    # }
 
-    orientation3 <-
-      ifelse(
-        orientation2 < 180,
-        orientation2,
-        -orientation2 + 360
-      )
+    # orientation3 <-
+    #   ifelse(
+    #     orientation2 < 180,
+    #     orientation2,
+    #     -orientation2 + 360
+    #   )
 
-    Tolerance <- 6.6
+    # Tolerance <- 6.6
 
-    if (orientation3 > 90) {
-      AngleDist <- log10(orientation2^2 * Distance + 1)
+    # if (orientation3 > 90) {
+    #   AngleDist <- log10(orientation2^2 * Distance + 1)
 
-      if (AngleDist >= Tolerance && (Sp %in% LongMigrant)) {
-        print("Long distant migrant : wrong direction and long distance:")
-        print(paste0("Orientation = ", orientation3))
-        print(paste0("Distance = ", Distance))
-        next
-      }
-    }
+    #   if (AngleDist >= Tolerance && (Sp %in% LongMigrant)) {
+    #     print("Long distant migrant : wrong direction and long distance:")
+    #     print(paste0("Orientation = ", orientation3))
+    #     print(paste0("Distance = ", Distance))
+    #     next
+    #   }
+    # }
+
+############ TEST ###############
+
+origin_xy <- data.frame(
+  x = 704061.15,
+  y = 7059136.59
+)
+
+goal_xy <- data.frame(
+  x = 426379.83,
+  y = 6249833.55
+)
+
+pt_Origin <- SpatialPoints(
+  origin_xy,
+  proj4string = CRS("EPSG:2154")
+)
+
+pt_Goal <- SpatialPoints(
+  goal_xy,
+  proj4string = CRS("EPSG:2154")
+)
+
+############ TEST ###############
 
     # -------- Define spatial margin --------
 
