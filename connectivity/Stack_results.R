@@ -31,7 +31,7 @@ ListTimes = c("AUTUMN")
 
 print(Sp)
 
-output_dir = paste0("/sps/mnhn/croemer/data/Connectivity/VC", Threshold, "_all_acticlass_None_season/")
+output_dir = paste0("/sps/mnhn/croemer/data/Connectivity/VC", Threshold, "_all_acticlass_None_season/", Sp, "/")
 
 START = Sys.time()
 

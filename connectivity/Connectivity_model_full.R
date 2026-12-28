@@ -53,8 +53,8 @@ option_list <- list(
   )
 )
 
-N_paths <- 1 # number of pathways to calculate --> all paths do not suceed so choose much more than the target
-set.seed(8)
+N_paths <- 500 # number of pathways to calculate --> all paths do not suceed so choose much more than the target
+#set.seed(8)
 
 # Parse options to opt object
 opt_parser <- optparse::OptionParser(option_list = option_list)
@@ -68,7 +68,7 @@ season_year <- ifelse(opt$period == "year", "year", "season")
 Directory <- file.path(data_path, "ModPred", opt$acti, paste0("VC", opt$threshold, "_", opt$data_sel, "_", opt$acti, "_", opt$variableselection, "_", season_year))
 print(Directory)
 # NewDir = file.path(data_path, "Connectivity", Name)
-NewDir <- file.path(paste0(data_path, "/Connectivity/", basename(Directory)))
+NewDir <- file.path(paste0(data_path, "/Connectivity/", basename(Directory), "/", Sp))
 dir.create(NewDir)
 
 START <- Sys.time()
@@ -386,7 +386,7 @@ for (k in 1:N_paths) {
     print(cellStats(pasT, max))
     if (cellStats(pasT, max) > 0) { # only if the raster contains some value (passage sometimes produces empty rasters...)
       UniqueName <- paste0(format(Sys.Date(), "%Y%m%d"), "_", Sys.getpid(), "_", k, "_", sample.int(1e9, 1))
-      writeRaster(pasT, paste0(Directory, "/", Sp, "_", opt$region, "_", opt$theta, "_", Season, "_", UniqueName, ".tif"), overwrite = TRUE)
+      writeRaster(pasT, paste0(Directory, "/", Sp "/" Sp, "_", opt$region, "_", opt$theta, "_", Season, "_", UniqueName, ".tif"), overwrite = TRUE)
       #write_csv(Coord_tab, paste0(Directory, "/", Sp, "_", opt$region, "_", opt$theta, "_", Season, "_", UniqueName, ".csv"))
     }
 
