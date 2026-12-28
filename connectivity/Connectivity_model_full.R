@@ -356,7 +356,8 @@ Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
     # -------- Create transition layer --------
 
     # Crop conductance raster to local extent
-    Raster_TRANSITION_LOCAL <- crop(Raster_TRANSITION_YEAR_wtNA, local_extent)
+    #Raster_TRANSITION_LOCAL <- crop(Raster_TRANSITION_YEAR_wtNA, local_extent) REMETTRE CA !!!!!!!!!!!!!!
+    Raster_TRANSITION_LOCAL <- Raster_TRANSITION_YEAR_wtNA
 
     # Convert to RasterLayer
     Raster_TRANSITION_LOCAL_raster <- raster(Raster_TRANSITION_LOCAL)
