@@ -367,8 +367,8 @@ Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
     # Apply geometric correction
     land_cost_LOCAL <- geoCorrection(land_cost_LOCAL, type = "r", scl = TRUE)
 
-    print(extent(Raster_TRANSITION_LOCAL))
-    print(res(Raster_TRANSITION_LOCAL))
+    print(terra::ext(Raster_TRANSITION_LOCAL))
+    print(terra::res(Raster_TRANSITION_LOCAL))
     print(dim(Raster_TRANSITION_LOCAL))
     print(cellFromXY(Raster_TRANSITION_LOCAL_raster, origin_xy))
     print(cellFromXY(Raster_TRANSITION_LOCAL_raster, goal_xy))
