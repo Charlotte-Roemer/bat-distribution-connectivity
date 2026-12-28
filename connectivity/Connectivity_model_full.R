@@ -60,6 +60,9 @@ N_paths <- 500 # number of pathways to calculate --> all paths do not suceed so 
 opt_parser <- optparse::OptionParser(option_list = option_list)
 opt <- optparse::parse_args(opt_parser)
 
+Sp <- opt$species
+print(Sp)
+
 # Load acoustic predictions
 Name <- paste0("RFspat_VC", opt$threshold, "_", opt$date, ".*", "_noSpace_", opt$data_sel, "_", opt$acti, "_", opt$variableselection) # RFspat_VC90_2026-05-04_noSpace_all_acticlass_None
 print(Name)
@@ -82,9 +85,6 @@ print(list_file)
 ls2 <- paste(Directory, list_file, sep = "/")
 print(ls2)
 ld <- lapply(ls2, function(x) raster(x))
-
-Sp <- opt$species
-print(Sp)
 
 # Define origin and goal data
 if (Sp %in% c("Myoesc", "Myocap", "Myodas", "Myobec")) {
