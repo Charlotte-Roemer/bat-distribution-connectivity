@@ -319,8 +319,8 @@ origin_xy <- data.frame(
 )
 
 goal_xy <- data.frame(
-  x = 426379.83,
-  y = 6249833.55
+  x = 652468.81,
+  y = 6862062.66
 )
 
 pt_Origin <- SpatialPoints(
