@@ -207,137 +207,128 @@ for (k in 1:N_paths) {
   repeat {
     cat("NEW TRY\n")
 
-    # # -------- Draw random points --------
+    # -------- Draw random points --------
 
-    # # idx_origin <- sample.int(nrow(Act_layer), 1)
-    # # idx_goal <- sample.int(nrow(Act_layer), 1)
- 
-    # # origin_xy <- Act_layer[idx_origin, ]
-    # # goal_xy <- Act_layer[idx_goal, ]
+    # Sample origin ang goal randomly with weight on activity
+    idx_origin = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
+    idx_goal = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
 
-    # # Sample origin ang goal randomly with weight on activity
-    # idx_origin = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
-    # idx_goal = Act_layer_df[sample(nrow(Act_layer_df), size = 1,  prob = Act_layer_df[[3]]), ]
+    origin_xy =  data.frame(x = idx_origin$x, y = idx_origin$y)
+    goal_xy = data.frame(x = idx_goal$x, y = idx_goal$y)
 
-    # origin_xy =  data.frame(x = idx_origin$x, y = idx_origin$y)
-    # goal_xy = data.frame(x = idx_goal$x, y = idx_goal$y)
+    print(origin_xy)
+    print(goal_xy)
 
-    # print(origin_xy)
-    # print(goal_xy)
+    pt_Origin <- SpatialPoints(origin_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
+    pt_Goal <- SpatialPoints(goal_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
 
-    # #Coord_tab <- as.data.frame(rbind(origin_xy, goal_xy))
+    # Plot
+    plot(Act_layer)
+    plot(pt_Origin, add = T, col="white")
+    plot(pt_Goal, add = T, col="white")
 
-    # pt_Origin <- SpatialPoints(origin_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
-    # pt_Goal <- SpatialPoints(goal_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
+    # -------- Check max distance --------
 
-    # # Plot
-    # plot(Act_layer)
-    # plot(pt_Origin, add = T, col="white")
-    # plot(pt_Goal, add = T, col="white")
+    x_vecteur <- as.numeric(goal_xy[1] - origin_xy[1])
+    y_vecteur <- as.numeric(goal_xy[2] - origin_xy[2])
 
+    if (x_vecteur == 0 || y_vecteur == 0) {
+      print("Origin and goal are probably the same point")
+      next
+    }
 
-    # # -------- Check max distance --------
+    Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
 
-    # x_vecteur <- as.numeric(goal_xy[1] - origin_xy[1])
-    # y_vecteur <- as.numeric(goal_xy[2] - origin_xy[2])
+    if (Distance >= DistanceMaxSp) {
+      print("Distance between points is too big:")
+      print(paste0("Distance = ", Distance))
+      print(paste0("While maximum distance = ", DistanceMaxSp))
+      next
+    }
 
-    # if (x_vecteur == 0 || y_vecteur == 0) {
-    #   print("Origin and goal are probably the same point")
-    #   next
-    # }
+    # -------- Check orientation + distance --------
 
-    # Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
+    # Calculate direction angle of vector between origin and goal
+    # atan2() returns an angle in radians acounting for x and y signs
 
-    # if (Distance >= DistanceMaxSp) {
-    #   print("Distance between points is too big:")
-    #   print(paste0("Distance = ", Distance))
-    #   print(paste0("While maximum distance = ", DistanceMaxSp))
-    #   next
-    # }
+    orientation <- atan2(x_vecteur, y_vecteur) * 180 / pi
 
-    # # -------- Check orientation + distance --------
+    # Convert angle in degrees between 0 and 360
+    # atan2() can return negative values (-180 to +180)
+    # we thus add 360 and apply modulo 360
+    # examples :
+    #   -45  becomes 315
+    #   270  stays 270
 
-    # # Calculate direction angle of vector between origin and goal
-    # # atan2() returns an angle in radians acounting for x and y signs
+    orientation <- (orientation + 360) %% 360
 
-    # orientation <- atan2(x_vecteur, y_vecteur) * 180 / pi
+    # Change angle so that in Spring, North-East = 0
+    if (Season == "SPRING") {
+      orientation2 <-
+        ifelse(
+          orientation > 45,
+          orientation - 45,
+          -orientation - 45 + 360
+        )
+    }
 
-    # # Convert angle in degrees between 0 and 360
-    # # atan2() can return negative values (-180 to +180)
-    # # we thus add 360 and apply modulo 360
-    # # examples :
-    # #   -45  becomes 315
-    # #   270  stays 270
+    # Change angle so that in Autumn, South-West = 0
+    if (Season == "AUTUMN") {
+      orientation2 <-
+        ifelse(
+          orientation > 225,
+          orientation - 225,
+          -orientation - 225 + 360
+        )
+    }
 
-    # orientation <- (orientation + 360) %% 360
+    orientation3 <-
+      ifelse(
+        orientation2 < 180,
+        orientation2,
+        -orientation2 + 360
+      )
 
-    # # Change angle so that in Spring, North-East = 0
-    # if (Season == "SPRING") {
-    #   orientation2 <-
-    #     ifelse(
-    #       orientation > 45,
-    #       orientation - 45,
-    #       -orientation - 45 + 360
-    #     )
-    # }
+    Tolerance <- 6.6
 
-    # # Change angle so that in Autumn, South-West = 0
-    # if (Season == "AUTUMN") {
-    #   orientation2 <-
-    #     ifelse(
-    #       orientation > 225,
-    #       orientation - 225,
-    #       -orientation - 225 + 360
-    #     )
-    # }
+    if (orientation3 > 90) {
+      AngleDist <- log10(orientation2^2 * Distance + 1)
 
-    # orientation3 <-
-    #   ifelse(
-    #     orientation2 < 180,
-    #     orientation2,
-    #     -orientation2 + 360
-    #   )
+      if (AngleDist >= Tolerance && (Sp %in% LongMigrant)) {
+        print("Long distant migrant : wrong direction and long distance:")
+        print(paste0("Orientation = ", orientation3))
+        print(paste0("Distance = ", Distance))
+        next
+      }
+    }
 
-    # Tolerance <- 6.6
+# ############ TEST ###############
 
-    # if (orientation3 > 90) {
-    #   AngleDist <- log10(orientation2^2 * Distance + 1)
+# origin_xy <- data.frame(
+#   x = 704061.15,
+#   y = 7059136.59
+# )
 
-    #   if (AngleDist >= Tolerance && (Sp %in% LongMigrant)) {
-    #     print("Long distant migrant : wrong direction and long distance:")
-    #     print(paste0("Orientation = ", orientation3))
-    #     print(paste0("Distance = ", Distance))
-    #     next
-    #   }
-    # }
+# goal_xy <- data.frame(
+#   x = 652468.81,
+#   y = 6862062.66
+# )
 
-############ TEST ###############
+# pt_Origin <- SpatialPoints(
+#   origin_xy,
+#   proj4string = CRS("EPSG:2154")
+# )
 
-origin_xy <- data.frame(
-  x = 704061.15,
-  y = 7059136.59
-)
+# pt_Goal <- SpatialPoints(
+#   goal_xy,
+#   proj4string = CRS("EPSG:2154")
+# )
 
-goal_xy <- data.frame(
-  x = 652468.81,
-  y = 6862062.66
-)
+# x_vecteur <- as.numeric(goal_xy[1] - origin_xy[1])
+# y_vecteur <- as.numeric(goal_xy[2] - origin_xy[2])
+# Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
 
-pt_Origin <- SpatialPoints(
-  origin_xy,
-  proj4string = CRS("EPSG:2154")
-)
-
-pt_Goal <- SpatialPoints(
-  goal_xy,
-  proj4string = CRS("EPSG:2154")
-)
-
-x_vecteur <- as.numeric(goal_xy[1] - origin_xy[1])
-y_vecteur <- as.numeric(goal_xy[2] - origin_xy[2])
-Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
-
-############ TEST ###############
+# ############ TEST ###############
 
     # -------- Define spatial margin --------
 
@@ -356,8 +347,8 @@ Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
     # -------- Create transition layer --------
 
     # Crop conductance raster to local extent
-    #Raster_TRANSITION_LOCAL <- crop(Raster_TRANSITION_YEAR_wtNA, local_extent) REMETTRE CA !!!!!!!!!!!!!!
-    Raster_TRANSITION_LOCAL <- Raster_TRANSITION_YEAR_wtNA
+    Raster_TRANSITION_LOCAL <- crop(Raster_TRANSITION_YEAR_wtNA, local_extent)
+    #Raster_TRANSITION_LOCAL <- Raster_TRANSITION_YEAR_wtNA
 
     # Convert to RasterLayer
     Raster_TRANSITION_LOCAL_raster <- raster(Raster_TRANSITION_LOCAL)
