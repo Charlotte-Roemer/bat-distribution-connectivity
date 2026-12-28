@@ -333,6 +333,10 @@ pt_Goal <- SpatialPoints(
   proj4string = CRS("EPSG:2154")
 )
 
+x_vecteur <- as.numeric(goal_xy[1] - origin_xy[1])
+y_vecteur <- as.numeric(goal_xy[2] - origin_xy[2])
+Distance <- sqrt(x_vecteur^2 + y_vecteur^2) / 1000
+
 ############ TEST ###############
 
     # -------- Define spatial margin --------
