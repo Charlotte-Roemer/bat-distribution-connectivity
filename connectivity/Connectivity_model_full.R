@@ -53,7 +53,8 @@ option_list <- list(
   )
 )
 
-N_paths <- 100 # number of pathways to calculate --> all paths do not suceed so choose much more than the target
+N_paths <- 1 # number of pathways to calculate --> all paths do not suceed so choose much more than the target
+set.seed(8)
 
 # Parse options to opt object
 opt_parser <- optparse::OptionParser(option_list = option_list)
@@ -146,13 +147,16 @@ if (opt$region == "french_neighbours") {
   Raster_TRANSITION_YEAR_wtNA[is.na(Raster_TRANSITION_YEAR_wtNA)] <- 0 # replace NA by 0 because passage function does not like NA
 }
 
-# Convert to transition object
-land_cost_sub_YEAR_final <- transition(raster(Raster_TRANSITION_YEAR_wtNA), transitionFunction = mean, 8)
-land_cost_sub_YEAR_final <- geoCorrection(land_cost_sub_YEAR_final, type = "r", scl = T) # "r" if we anticipate low theta values close to randomised shortest path method or "c" else
+# Keep the full conductance raster.
+# The TransitionLayer will be created locally for each pair of patches.
 
-print("Save transition object")
-# writeRaster(land_cost_sub_YEAR_offshore, paste0(NewDir, "/", Sp, "_", opt$region, "_Year_", "Transition", ".tif"), overwrite=TRUE)
-saveRDS(land_cost_sub_YEAR_final, paste0(NewDir, "/", Sp, "_", opt$region, "_Year_", "Transition", ".rds"))
+# # Convert to transition object
+# land_cost_sub_YEAR_final <- transition(raster(Raster_TRANSITION_YEAR_wtNA), transitionFunction = mean, 8)
+# land_cost_sub_YEAR_final <- geoCorrection(land_cost_sub_YEAR_final, type = "r", scl = T) # "r" if we anticipate low theta values close to randomised shortest path method or "c" else
+
+# print("Save transition object")
+# # writeRaster(land_cost_sub_YEAR_offshore, paste0(NewDir, "/", Sp, "_", opt$region, "_Year_", "Transition", ".tif"), overwrite=TRUE)
+# saveRDS(land_cost_sub_YEAR_final, paste0(NewDir, "/", Sp, "_", opt$region, "_Year_", "Transition", ".rds"))
 
 
 # CONNECTIVITY ##################################################################################################
@@ -223,15 +227,8 @@ for (k in 1:N_paths) {
 
     #Coord_tab <- as.data.frame(rbind(origin_xy, goal_xy))
 
-    pt_Origin <- SpatialPoints(
-      origin_xy,
-      proj4string = CRS("EPSG:2154")
-    ) # get xy for each point
-
-    pt_Goal <- SpatialPoints(
-      goal_xy,
-      proj4string = CRS("EPSG:2154")
-    ) # get xy for each point
+    pt_Origin <- SpatialPoints(origin_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
+    pt_Goal <- SpatialPoints(goal_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
 
     # Plot
     plot(Act_layer)
@@ -314,14 +311,55 @@ for (k in 1:N_paths) {
       }
     }
 
+    # -------- Define spatial margin --------
+
+    # Marign = 25% of origin-goal distance
+    margin <- Distance * 1000 * 0.25
+
+    # Calculate bounding box around origin and goal
+    xmin <- min(origin_xy$x, goal_xy$x) - margin
+    xmax <- max(origin_xy$x, goal_xy$x) + margin
+    ymin <- min(origin_xy$y, goal_xy$y) - margin
+    ymax <- max(origin_xy$y, goal_xy$y) + margin
+
+    # Define local extent
+    local_extent <- raster::extent(xmin, xmax, ymin, ymax)
+
+    # -------- Create transition layer --------
+
+    # Crop conductance raster to local extent
+    Raster_TRANSITION_LOCAL <- crop(Raster_TRANSITION_YEAR_wtNA, local_extent)
+
+    # Convert to RasterLayer
+    Raster_TRANSITION_LOCAL_raster <- raster(Raster_TRANSITION_LOCAL)
+
+    # Create local transition layer
+    land_cost_LOCAL <- transition(Raster_TRANSITION_LOCAL_raster, transitionFunction = mean, directions = 8)
+
+    # Apply geometric correction
+    land_cost_LOCAL <- geoCorrection(land_cost_LOCAL, type = "r", scl = TRUE)
+
+    print(extent(Raster_TRANSITION_LOCAL))
+    print(res(Raster_TRANSITION_LOCAL))
+    print(dim(Raster_TRANSITION_LOCAL))
+    print(cellFromXY(Raster_TRANSITION_LOCAL_raster, origin_xy))
+    print(cellFromXY(Raster_TRANSITION_LOCAL_raster, goal_xy))
+
     # -------- Calculate path --------
 
     pasT <- passage(
-      land_cost_sub_YEAR_final,
+      land_cost_LOCAL,
       pt_Origin,
       pt_Goal,
       theta = opt$theta
     )
+
+    # pasT <- passage(
+    #   land_cost_sub_YEAR_final,
+    #   pt_Origin,
+    #   pt_Goal,
+    #   theta = opt$theta
+    # )
 
     # Save result
     print("maximum value in result:")
