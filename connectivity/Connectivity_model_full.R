@@ -71,8 +71,10 @@ season_year <- ifelse(opt$period == "year", "year", "season")
 Directory <- file.path(data_path, "ModPred", opt$acti, paste0("VC", opt$threshold, "_", opt$data_sel, "_", opt$acti, "_", opt$variableselection, "_", season_year))
 print(Directory)
 # NewDir = file.path(data_path, "Connectivity", Name)
-NewDir <- file.path(paste0(data_path, "/Connectivity/", basename(Directory), "/", Sp))
-dir.create(NewDir)
+NewDir1 <- file.path(paste0(data_path, "/Connectivity/", basename(Directory)))
+dir.create(NewDir1)
+NewDir2 <- file.path(paste0(data_path, "/Connectivity/", basename(Directory), "/", Sp))
+dir.create(NewDir2)
 
 START <- Sys.time()
 
