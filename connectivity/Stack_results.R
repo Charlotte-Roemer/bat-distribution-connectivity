@@ -70,8 +70,8 @@ START = Sys.time()
 
 
 # Paramètres
-n_max <- 1000
-increment <- 50
+n_max <- 1500
+increment <- 100
 n_sample <- 100000
 top_prop <- 0.05
 
