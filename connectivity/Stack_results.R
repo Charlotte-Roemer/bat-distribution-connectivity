@@ -1,4 +1,9 @@
 
+options(error = function() {
+  traceback(20)
+  q(save = "no", status = 1)
+})
+
 # Stack multiple rasters and writer raster
 
 library(raster)
@@ -143,25 +148,42 @@ for (k in seq_along(ListTimes)) {
   # 2. Construction du template à partir des TIFF
   # --------------------------------------------------
 
+  # Informations géographiques des TIFF, sans charger toutes les valeurs
   rasters <- lapply(files, raster::raster)
 
+  # Raster de référence
   ref <- rasters[[1]]
 
-  # Vérification de la compatibilité des grilles
+  # Vérifier CRS, résolution et alignement
   for (r in rasters[-1]) {
-    raster::compareRaster(ref, r, extent = FALSE, rowcol = FALSE, crs = TRUE, res = TRUE, orig = TRUE, stopiffalse = TRUE)
+    raster::compareRaster(
+      ref, r,
+      extent = FALSE,
+      rowcol = FALSE,
+      crs = TRUE,
+      res = TRUE,
+     orig = TRUE,
+      stopiffalse = TRUE
+   )
   }
 
-  # Emprise couvrant tous les rasters
+  # Emprise englobant tous les TIFF
   xmin <- min(sapply(rasters, raster::xmin))
   xmax <- max(sapply(rasters, raster::xmax))
   ymin <- min(sapply(rasters, raster::ymin))
   ymax <- max(sapply(rasters, raster::ymax))
 
-  # Alignement de l'emprise sur la grille d'origine
-  aligned_extent <- raster::alignExtent(raster::extent(xmin, xmax, ymin, ymax), ref, snap = "out")
+  aligned_extent <- raster::alignExtent(
+    raster::extent(xmin, xmax, ymin, ymax),
+    ref,
+    snap = "out"
+  )
 
-  template <- raster::raster(aligned_extent, resolution = raster::res(ref), crs = raster::crs(ref))
+  template <- raster::raster(
+    aligned_extent,
+    resolution = raster::res(ref),
+    crs = raster::crs(ref)
+  )
 
   print(paste("Template dimensions:", raster::nrow(template), "rows x", raster::ncol(template), "columns"))
 
@@ -183,36 +205,33 @@ for (k in seq_along(ListTimes)) {
 
   for (i in seq_along(files)) {
 
-    r <- rasters[[i]]
+    # Lire le TIFF courant
+    r <- raster::raster(files[i])
 
-    # Vérifier que le raster contient des valeurs positives
+    # Vérifier qu'il contient des valeurs positives
     raster_max <- raster::cellStats(r, max, na.rm = TRUE)
 
-    if (is.na(raster_max) || raster_max <= 0) next
+     if (is.na(raster_max) || raster_max <= 0) next
 
-    # Étendre le raster local à la grille commune
-    r_full <- raster::extend(r, template)
+     # Étendre le raster local à la grille commune
+     r_full <- raster::extend(r, template)
 
-    # Vérifier l'alignement
-    raster::compareRaster(r_full, template, extent = TRUE, 
-    rowcol = TRUE, crs = TRUE, res = TRUE, orig = TRUE, stopiffalse = TRUE)
-
-    # Remplacer les NA par zéro
-    r_full <- raster::calc(
+     # Remplacer les NA par zéro
+     r_full <- raster::calc(
       r_full,
       fun = function(x) {
-        x[is.na(x)] <- 0
-        x
-      }
+       x[is.na(x)] <- 0
+     x
+       }
     )
 
-    # Ajouter le chemin à la carte cumulative
-    sum_r <- sum_r + r_full
-    n_valid <- n_valid + 1
+     # Ajouter ce chemin à la carte cumulative
+     sum_r <- sum_r + r_full
+     n_valid <- n_valid + 1
 
-    # ------------------------------------------------
-    # 6. Calcul des indicateurs à chaque palier
-    # ------------------------------------------------
+   # ------------------------------------------------
+   # 6. Calcul des indicateurs à chaque palier
+   # ------------------------------------------------
 
     if (n_valid %% increment == 0) {
 
