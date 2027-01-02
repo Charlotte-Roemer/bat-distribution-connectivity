@@ -248,6 +248,8 @@ for (k in seq_along(ListTimes)) {
   # 9. Tracé des trois courbes
   # --------------------------------------------------
 
+  pdf(NULL)
+
   if (nrow(metrics) > 0) {
 
     png(paste0(output_dir, "Stacked/", Sp, "_", opt$region, "_", season, "_accumulation_curves.png"),
