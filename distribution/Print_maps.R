@@ -16,7 +16,8 @@ Region = "france_met"
 arg <- "/home/charlotte/Documents/SIG/Delimitations_pays/France.shp" # french contour
 arg[2] <- "/home/charlotte/Documents/Donnees vigie-chiro/SpeciesList.csv" # species list
 arg[3] <- paste0("/home/charlotte/Documents/Donnees vigie-chiro/SDM/Thomas/Evaluation_VF/cartes_separees") # repertory with outputs from Predict_act
-out_dir <- paste0("/home/charlotte/Documents/Donnees vigie-chiro/SDM/Thomas/Evaluation_VF/Maps") #repertory for png
+#out_dir <- paste0("/home/charlotte/Documents/Donnees vigie-chiro/SDM/Thomas/Evaluation_VF/Maps") #repertory for png
+out_dir <- paste0("/home/charlotte/Documents/Publications/Method distribution maps from automatic acoustic ID/Maps") #repertory for png
 
 # r Function to plot
 season_plot <- function(r, season_label, max_val) {
@@ -55,8 +56,8 @@ print(list_species)
 print(list_seasons)
 print(list_models)
 
-# list_species = "Nyclei"
- list_models = c("VC90_all_acticlass_None_season")
+# list_species = c("Pipnat", "Pipkuh", "Pippip", "Pippyg", "Minsch", "Nyclei", "Nycnoc", "Eptser", "Barbar", "Rhifer")
+# list_models = c("VC90_all_acticlass_None_season")
 
 for (i in 1:length(list_species)) { # For each species
   
@@ -115,8 +116,9 @@ for (i in 1:length(list_species)) { # For each species
     
     if (length(plots) > 0) { #Patch every available season in one figure
       p_serie <- wrap_plots(plots) +
-        plot_annotation(title = full_latin_name) +
-        theme(legend.position = "right", plot.title = element_text(size = 20)) +
+        plot_annotation(title = full_latin_name,
+                        theme = theme(plot.title = element_text(size = 30, face = "italic"))) +
+        theme(legend.position = "right") +
         plot_layout(guides = 'collect')
       
       #Save figure
