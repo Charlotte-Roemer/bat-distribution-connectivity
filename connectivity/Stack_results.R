@@ -36,7 +36,7 @@ output_dir = paste0("/sps/mnhn/croemer/data/Connectivity/VC", Threshold, "_all_a
 START = Sys.time()
 
 # Paramètres
-n_max <- 1500
+n_max <- 2900
 increment <- 100
 n_sample <- 100000
 top_prop <- 0.05
