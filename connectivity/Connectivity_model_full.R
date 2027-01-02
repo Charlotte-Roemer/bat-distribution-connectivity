@@ -225,9 +225,9 @@ for (k in 1:N_paths) {
     pt_Goal <- SpatialPoints(goal_xy, proj4string = CRS("EPSG:2154")) # get xy for each point
 
     # Plot
-    plot(Act_layer)
-    plot(pt_Origin, add = T, col="white")
-    plot(pt_Goal, add = T, col="white")
+    # plot(Act_layer)
+    # plot(pt_Origin, add = T, col="white")
+    # plot(pt_Goal, add = T, col="white")
 
     # -------- Check max distance --------
 
